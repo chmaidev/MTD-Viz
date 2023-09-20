@@ -28,7 +28,7 @@ incoming_by_team = full_join(players, picks, by = c('trans_ID', 'to_team')) %>%
   arrange(trans_ID, to_team) %>%
   mutate(first = c(1, diff(trans_ID)) == 1) %>%
   left_join(hoopR::espn_nba_teams(), by = c("to_team" = "display_name")) %>%
-  select(trans_ID, to_team, logo, players, picks, first)
+  select(trans_ID, to_team, logo_dark, players, picks, first)
 
 rm(players, picks)
 
@@ -36,7 +36,7 @@ gt_transaction_log = incoming_by_team %>%
   mutate(players = str_replace_all(players, ", ", "<br>"),
          picks = str_replace_all(picks, ", ", "<br>")) %>% 
   gt() %>%
-  gt_img_rows(columns = logo, height = 75) %>%
+  gt_img_rows(columns = logo_dark, height = 75) %>%
   gt_theme_pff() %>%
   #dark borders between trades
   tab_style(
@@ -50,8 +50,9 @@ gt_transaction_log = incoming_by_team %>%
   cols_hide(columns = c(trans_ID, to_team, first)) %>%
   fmt_markdown(columns = c("players", "picks")) %>%
   cols_width(players ~ px(200),
-             logo ~ px(200),
-             picks ~ px(200))
+             logo_dark ~ px(200),
+             picks ~ px(200)) %>%
+  cols_label(logo_dark = "Team")
   
 
 # Define UI for application that draws a histogram
